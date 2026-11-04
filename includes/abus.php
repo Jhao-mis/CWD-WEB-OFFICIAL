@@ -1,3 +1,29 @@
+<?php
+// Tawagin ang database connection mula sa root folder gamit ang __DIR__
+require_once __DIR__ . '/../db.php';
+
+// 1. KUNIN ANG MGA DATOS PARA SA BOARD OF DIRECTORS
+$stmtChair = $conn->prepare("SELECT * FROM people WHERE category = 'board' AND is_featured = 1 LIMIT 1");
+$stmtChair->execute();
+$chairperson = $stmtChair->fetch(PDO::FETCH_ASSOC);
+
+$stmtBoard = $conn->prepare("SELECT * FROM people WHERE category = 'board' AND is_featured = 0 ORDER BY display_order ASC");
+$stmtBoard->execute();
+$otherBoardMembers = $stmtBoard->fetchAll(PDO::FETCH_ASSOC);
+
+// 2. KUNIN ANG MGA DATOS PARA SA MANAGEMENT (OGM Head / General Manager)
+$stmtGM = $conn->prepare("SELECT * FROM people WHERE category = 'management' AND department_group = 'OGM' AND is_featured = 1 LIMIT 1");
+$stmtGM->execute();
+$generalManager = $stmtGM->fetch(PDO::FETCH_ASSOC);
+
+$stmtOGMStaff = $conn->prepare("SELECT * FROM people WHERE category = 'management' AND department_group = 'OGM' AND is_featured = 0 ORDER BY display_order ASC");
+$stmtOGMStaff->execute();
+$ogmStaffList = $stmtOGMStaff->fetchAll(PDO::FETCH_ASSOC);
+
+// Listahan ng mga departamento para sa loop ng Key Personnel
+$departments = ['Administrative', 'Finance', 'Commercial', 'Technical Services', 'Operations'];
+?>
+
 <!-- Guiding Principles & The Organization -->
 <section class="container mx-auto px-4 lg:px-8 mb-4">
 
@@ -63,7 +89,7 @@
                 <button onclick="switchTab(event, 'management')"
                     class="tab-card w-full flex items-center px-4 py-3 text-left rounded-xl transition-all duration-200 font-bold text-sm">
                     <i class="fa-solid fa-user-tie mr-3 text-base shrink-0 w-5 text-center"></i>
-                    <span>Key Personnel</span>
+                    <span>Management</span>
                 </button>
 
                 <button onclick="switchTab(event, 'tree')"
@@ -101,6 +127,8 @@
                     </div>
                     <span class="leading-tight">CWD Archive Website</span>
                 </button>
+
+                
 
 
             </div>
@@ -501,109 +529,68 @@
                 </div>
 
 
-
                 <!-- Board -->
                 <div id="board" class="tab-content py-8">
                     <!-- Main Title -->
                     <div class="text-center mb-16">
-                        <h2 class="text-4xl font-black text-[#1a589e] flex items-center justify-center gap-4">
+                        <h2 class="text-3xl text-center font-black mb-8 text-[#1a589e] flex items-center justify-center gap-2">
                             <i class="fa-solid fa-users-rectangle"></i> Board of Directors
                         </h2>
-                        <div class="w-24 h-1.5 bg-[#1a589e] mx-auto mt-4 rounded-full"></div>
+                        
                     </div>
 
-                    <!-- LEVEL 1: Chairperson (Featured) -->
-                    <div class="mb-16">
-                        <div class="flex justify-center px-4">
-                            <div class="relative group max-w-[480px] w-full">
-                                <!-- Glow Effect -->
-                                <div
-                                    class="absolute -inset-1 bg-gradient-to-r from-blue-600 to-cyan-500 rounded-[2rem] blur opacity-10 group-hover:opacity-30 transition duration-1000">
-                                </div>
+                    <!-- MAIN CONTAINER PARA SA LAHAT NG BOD -->
+                    <div class="max-w-5xl mx-auto px-4">
 
-                                <!-- Card Container -->
-                                <div
-                                    class="relative bg-white rounded-[2rem] shadow-xl overflow-hidden border border-slate-100">
-                                    <div class="aspect-[4/5] overflow-hidden bg-slate-100">
-                                        <img src="assets\orgphotos\BOD1.png" alt="Mr. Ronald J. Pua"
-                                            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <!-- LEVEL 1: Chairperson (Featured - Slightly Bigger) -->
+                        <?php if ($chairperson): ?>
+                            <div class="flex justify-center mb-12">
+                                <div class="relative group max-w-[420px] w-full">
+                                    <div
+                                        class="absolute -inset-1 bg-gradient-to-r from-blue-600 to-cyan-500 rounded-[2rem] blur opacity-10 group-hover:opacity-30 transition duration-1000">
                                     </div>
-                                    <div class="p-6 text-center bg-white border-t border-slate-50">
-                                        <p class="text-xl font-black text-slate-900 tracking-tight mb-1">Mr. Ronald J.
-                                            Pua</p>
-                                        <p class="text-[#1a589e] font-bold text-xs uppercase tracking-[0.2em]">
-                                            Chairperson</p>
+                                    <div
+                                        class="relative bg-white rounded-[2rem] shadow-xl overflow-hidden border border-slate-100">
+                                        <div class="aspect-[4/5] overflow-hidden bg-slate-100">
+                                            <img src="<?php echo htmlspecialchars($chairperson['image_path']); ?>"
+                                                alt="<?php echo htmlspecialchars($chairperson['full_name']); ?>"
+                                                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                                        </div>
+                                        <div class="p-6 text-center bg-white border-t border-slate-50">
+                                            <p class="text-xl font-black text-slate-900 tracking-tight mb-1">
+                                                <?php echo htmlspecialchars($chairperson['full_name']); ?>
+                                            </p>
+                                            <p class="text-[#1a589e] font-bold text-xs uppercase tracking-[0.2em]">
+                                                <?php echo htmlspecialchars($chairperson['position']); ?>
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
+                        <?php endif; ?>
+
+                        <!-- LEVEL 2: Other Board Members Grid (Malaki na rin, naka-2 columns) -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <?php foreach ($otherBoardMembers as $member): ?>
+                                <div
+                                    class="bg-white rounded-[2rem] shadow-xl overflow-hidden border border-slate-100 group transition-all hover:shadow-2xl">
+                                    <div class="aspect-[4/5] overflow-hidden bg-slate-50">
+                                        <img src="<?php echo htmlspecialchars($member['image_path']); ?>"
+                                            alt="<?php echo htmlspecialchars($member['full_name']); ?>"
+                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                    </div>
+                                    <div class="p-6 text-center">
+                                        <h4 class="text-lg font-extrabold text-slate-800 leading-tight">
+                                            <?php echo htmlspecialchars($member['full_name']); ?>
+                                        </h4>
+                                        <p class="text-blue-600 text-[10px] font-bold uppercase mt-2 tracking-wider">
+                                            <?php echo htmlspecialchars($member['position']); ?>
+                                        </p>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
                         </div>
-                    </div>
 
-                    <!-- LEVEL 2: Other Board Members Grid -->
-                    <div class="max-w-6xl mx-auto px-4">
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
-
-                            <!-- Vice-Chairperson -->
-                            <div
-                                class="bg-white rounded-[2rem] shadow-xl overflow-hidden border border-slate-100 group transition-all hover:shadow-2xl">
-                                <div class="aspect-[4.5/5] overflow-hidden bg-slate-50">
-                                    <img src="assets\orgphotos\BOD2.png" alt="Atty. Dante Manguiat"
-                                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                </div>
-                                <div class="p-6 text-center">
-                                    <h4 class="text-lg font-extrabold text-slate-800 leading-tight">Atty. Dante Manguiat
-                                    </h4>
-                                    <p class="text-blue-600 text-[10px] font-bold uppercase mt-2 tracking-wider">
-                                        Vice-Chairperson</p>
-                                </div>
-                            </div>
-
-                            <!-- Corporate Secretary -->
-                            <div
-                                class="bg-white rounded-[2rem] shadow-xl overflow-hidden border border-slate-100 group transition-all hover:shadow-2xl">
-                                <div class="aspect-[4.5/5] overflow-hidden bg-slate-50">
-                                    <img src="assets\orgphotos\BOD3.png" alt="Mr. Aldrin Gamilla"
-                                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                </div>
-                                <div class="p-6 text-center">
-                                    <h4 class="text-lg font-extrabold text-slate-800 leading-tight">Mr. Aldrin Gamilla
-                                    </h4>
-                                    <p class="text-blue-600 text-[10px] font-bold uppercase mt-2 tracking-wider">
-                                        Corporate Secretary</p>
-                                </div>
-                            </div>
-
-                            <!-- Treasurer -->
-                            <div
-                                class="bg-white rounded-[2rem] shadow-xl overflow-hidden border border-slate-100 group transition-all hover:shadow-2xl">
-                                <div class="aspect-[4.5/5] overflow-hidden bg-slate-50">
-                                    <img src="assets\orgphotos\BOD4.png" alt="Ms. Alicia V. Llamas"
-                                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                </div>
-                                <div class="p-6 text-center">
-                                    <h4 class="text-lg font-extrabold text-slate-800 leading-tight">Ms. Alicia V. Llamas
-                                    </h4>
-                                    <p class="text-blue-600 text-[10px] font-bold uppercase mt-2 tracking-wider">
-                                        Treasurer</p>
-                                </div>
-                            </div>
-
-                            <!-- P.R.O. -->
-                            <div
-                                class="bg-white rounded-[2rem] shadow-xl overflow-hidden border border-slate-100 group transition-all hover:shadow-2xl">
-                                <div class="aspect-[4.5/5] overflow-hidden bg-slate-50">
-                                    <img src="assets\orgphotos\BOD5.png" alt="Mr. Bryan A. Ercia"
-                                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                </div>
-                                <div class="p-6 text-center">
-                                    <h4 class="text-lg font-extrabold text-slate-800 leading-tight">Mr. Bryan A. Ercia
-                                    </h4>
-                                    <p class="text-blue-600 text-[10px] font-bold uppercase mt-2 tracking-wider">P.R.O.
-                                    </p>
-                                </div>
-                            </div>
-
-                        </div>
                     </div>
 
 
@@ -611,396 +598,136 @@
 
                 <!-- Management -->
                 <div id="management" class="tab-content">
-                    <!-- Main Title -->
+
                     <div class="text-center mb-16">
-                        <h2 class="text-2xl text-center font-black mb-8 text-[#1a589e]">
-                            <i class="fa-solid fa-user-tie"></i> Key Personnel
+                        <h2 class="text-3xl text-center font-black mb-8 text-[#1a589e] flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-user-tie"></i> Management
                         </h2>
-                        <div class="w-24 h-1.5 bg-[#1a589e] mx-auto mt-4 rounded-full"></div>
+                        
                     </div>
 
-                    <!-- LEVEL 1: General Manager -->
-                    <div class="mb-16">
-                        <h3 class="text-xl font-bold text-slate-400 uppercase tracking-[0.2em] text-center mb-10">
-                            Office of the General Manager</h3>
-                        <div class="flex justify-center px-4">
-                            <div class="relative group max-w-[400px] w-full">
-                                <div
-                                    class="absolute -inset-1 bg-gradient-to-r from-blue-600 to-cyan-500 rounded-[2.5rem] blur opacity-25 group-hover:opacity-50 transition duration-1000">
-                                </div>
-                                <div
-                                    class="relative bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border border-slate-100">
-                                    <div class="aspect-[4/5] overflow-hidden bg-slate-100">
-                                        <img src="assets\orgphotos\GM3.png" alt="Mr. Exequiel A. Aguilar, Jr."
-                                            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
-                                    </div>
-                                    <div class="p-8 text-center bg-white">
-                                        <p class="text-2xl font-black text-slate-900 tracking-tight mb-1">Mr. Exequiel
-                                            A. Aguilar, Jr.</p>
-                                        <p class="text-[#1a589e] font-bold text-sm uppercase tracking-widest">General
-                                            Manager</p>
+                    <div class="max-w-5xl mx-auto px-4">
+
+                        <!-- LEVEL 1: General Manager (Featured - Slightly Bigger) -->
+                        <?php if ($generalManager): ?>
+                            <div class="mb-16">
+                                <h3 class="text-xl font-bold text-slate-400 uppercase tracking-[0.2em] text-center mb-10">
+                                    Office of the General Manager
+                                </h3>
+                                <div class="flex justify-center">
+                                    <div class="relative group max-w-[420px] w-full">
+                                        <div
+                                            class="absolute -inset-1 bg-gradient-to-r from-blue-600 to-cyan-500 rounded-[2.5rem] blur opacity-25 group-hover:opacity-50 transition duration-1000">
+                                        </div>
+                                        <div
+                                            class="relative bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border border-slate-100">
+                                            <div class="aspect-[4/5] overflow-hidden bg-slate-100">
+                                                <img src="<?php echo htmlspecialchars($generalManager['image_path']); ?>"
+                                                    alt="<?php echo htmlspecialchars($generalManager['full_name']); ?>"
+                                                    class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                                            </div>
+                                            <div class="p-8 text-center bg-white">
+                                                <p class="text-2xl font-black text-slate-900 tracking-tight mb-1">
+                                                    <?php echo htmlspecialchars($generalManager['full_name']); ?>
+                                                </p>
+                                                <p class="text-[#1a589e] font-bold text-sm uppercase tracking-widest">
+                                                    <?php echo htmlspecialchars($generalManager['position']); ?>
+                                                </p>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
+                        <?php endif; ?>
 
-                    <div class="flex flex-col md:flex-row md:justify-center w-full mb-16">
-
-                        <!-- Unang Card (Left Alignment Features preserved) -->
-                        <div class="flex justify-center md:justify-end md:mr-16 lg:mr-17 lg:top-[100%] xl:mr-50 mb-5">
-                            <div
-                                class="bg-white w-[75%] md:w-full max-w-[300px] rounded-3xl shadow-lg overflow-hidden border border-slate-100 group/card transition-all hover:shadow-lg">
-                                <div class="aspect-[4.5/5] overflow-hidden bg-slate-50">
-                                    <img src="assets\orgphotos\DvM Fin 2.png"
-                                        class="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-500">
-                                </div>
-                                <div class="p-4 text-center">
-                                    <h5 class="text-m font-bold text-slate-800">Ms. Junsy Y. Nieron, CPA</h5>
-                                    <p class="text-blue-600 text-[10px] font-bold uppercase mt-0.5">Supervising Internal
-                                        Control Officer</p>
-                                </div>
+                        <!-- OGM Staff Grid (Internal Control & MIS) - Naka-center at kasing-laki na ng Division Managers -->
+                        <?php if (!empty($ogmStaffList)): ?>
+                            <div class="flex flex-wrap justify-center gap-8 mb-16">
+                                <?php foreach ($ogmStaffList as $staff): ?>
+                                    <div
+                                        class="bg-white rounded-[2rem] shadow-xl overflow-hidden border border-slate-100 group transition-all hover:shadow-2xl w-full max-w-[280px]">
+                                        <div class="aspect-[4/5] overflow-hidden bg-slate-50">
+                                            <img src="<?php echo htmlspecialchars($staff['image_path']); ?>"
+                                                alt="<?php echo htmlspecialchars($staff['full_name']); ?>"
+                                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                        </div>
+                                        <div class="p-6 text-center">
+                                            <h4 class="text-lg font-extrabold text-slate-800 leading-tight">
+                                                <?php echo htmlspecialchars($staff['full_name']); ?>
+                                            </h4>
+                                            <p class="text-blue-600 text-[10px] font-bold uppercase mt-2 tracking-wider">
+                                                <?php echo htmlspecialchars($staff['position']); ?>
+                                            </p>
+                                        </div>
+                                    </div>
+                                <?php endforeach; ?>
                             </div>
-                        </div>
+                        <?php endif; ?>
 
-                        <!-- Pangalawang Card (Right Alignment Features preserved) -->
-                        <div class="flex justify-center md:justify-start md:ml-16 lg:ml-17 lg:top-[100%] xl:ml-50 mb-5">
-                            <div
-                                class="bg-white w-[75%] md:w-full max-w-[300px] rounded-3xl shadow-lg overflow-hidden border border-slate-100 group/card transition-all hover:shadow-lg">
-                                <div class="aspect-[4.5/5] overflow-hidden bg-slate-50">
-                                    <img src="assets\orgphotos\MIS.png"
-                                        class="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-500">
-                                </div>
-                                <div class="p-4 text-center">
-                                    <h5 class="text-m font-bold text-slate-800">Engr. Jonathan Dave A. Fajarda, PECE</h5>
-                                    <p class="text-blue-600 text-[10px] font-bold uppercase mt-0.5">Management
-                                        Information Design Specialist</p>
-                                </div>
+                        <!-- LOOP PARA SA IBA PANG MGA DEPARTAMENTO -->
+                        <?php foreach ($departments as $deptName):
+                            $stmtDeptHead = $conn->prepare("SELECT * FROM people WHERE category = 'management' AND department_group = ? AND is_featured = 1 LIMIT 1");
+                            $stmtDeptHead->execute([$deptName]);
+                            $deptHead = $stmtDeptHead->fetch(PDO::FETCH_ASSOC);
+
+                            $stmtDivs = $conn->prepare("SELECT * FROM people WHERE category = 'management' AND department_group = ? AND is_featured = 0 ORDER BY display_order ASC");
+                            $stmtDivs->execute([$deptName]);
+                            $divisions = $stmtDivs->fetchAll(PDO::FETCH_ASSOC);
+                            ?>
+                            <div class="mb-16">
+                                <h3 class="text-xl font-bold text-slate-400 uppercase tracking-[0.2em] text-center mb-10">
+                                    <?php echo $deptName; ?> Department
+                                </h3>
+
+                                <!-- Department Manager (Featured sa taas ng departamento) -->
+                                <?php if ($deptHead): ?>
+                                    <div class="flex justify-center mb-8">
+                                        <div class="relative group max-w-[420px] w-full">
+                                            <div
+                                                class="bg-white rounded-[2rem] shadow-xl overflow-hidden border border-slate-100 group transition-all hover:shadow-2xl">
+                                                <div class="aspect-[4/5] overflow-hidden bg-slate-50">
+                                                    <img src="<?php echo htmlspecialchars($deptHead['image_path']); ?>"
+                                                        alt="<?php echo htmlspecialchars($deptHead['full_name']); ?>"
+                                                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                                </div>
+                                                <div class="p-6 text-center">
+                                                    <h4 class="text-xl font-black text-slate-900 tracking-tight mb-1">
+                                                        <?php echo htmlspecialchars($deptHead['full_name']); ?>
+                                                    </h4>
+                                                    <p class="text-[#1a589e] font-bold text-xs uppercase tracking-[0.2em]">
+                                                        <?php echo htmlspecialchars($deptHead['position']); ?>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <?php endif; ?>
+
+                                <!-- Division Managers Grid sa ilalim ng Departamento - Naka-center flexbox para kahit konti lang, naka-gitna pa rin -->
+                                <?php if (!empty($divisions)): ?>
+                                    <div class="flex flex-wrap justify-center gap-8">
+                                        <?php foreach ($divisions as $div): ?>
+                                            <div
+                                                class="bg-white rounded-[2rem] shadow-xl overflow-hidden border border-slate-100 group transition-all hover:shadow-2xl w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.4rem)] max-w-[350px]">
+                                                <div class="aspect-[4/5] overflow-hidden bg-slate-50">
+                                                    <img src="<?php echo htmlspecialchars($div['image_path']); ?>"
+                                                        alt="<?php echo htmlspecialchars($div['full_name']); ?>"
+                                                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                                </div>
+                                                <div class="p-6 text-center">
+                                                    <h4 class="text-lg font-extrabold text-slate-800 leading-tight">
+                                                        <?php echo htmlspecialchars($div['full_name']); ?>
+                                                    </h4>
+                                                    <p class="text-blue-600 text-[10px] font-bold uppercase mt-2 tracking-wider">
+                                                        <?php echo htmlspecialchars($div['position']); ?>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        <?php endforeach; ?>
+                                    </div>
+                                <?php endif; ?>
                             </div>
-                        </div>
-
-                    </div>
-
-                    <!-- LEVEL 2.1: Administrative Department -->
-                    <div class="mb-16">
-                        <h3 class="text-xl font-bold text-slate-400 uppercase tracking-[0.2em] text-center mb-10">
-                            Administrative Department</h3>
-
-                        <div class="flex justify-center px-4 mb-6">
-                            <div
-                                class="w-full max-w-[380px] bg-white rounded-3xl shadow-lg overflow-hidden border border-slate-100 group mb-8">
-                                <div class="aspect-[4.5/5] overflow-hidden bg-slate-50">
-                                    <img src="assets\orgphotos\DpM Adm.png"
-                                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                </div>
-                                <div class="p-4 text-center">
-                                    <h4 class="text-lg font-extrabold text-slate-800">Mr. Edwin L. Cartago</h4>
-                                    <p class="text-blue-600 text-[15px] font-bold uppercase mt-1">Administrative
-                                        Department Manager</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
-
-                            <!-- HRD -->
-                            <div class="flex flex-col items-center">
-                                <div
-                                    class="w-[75%] md:w-full max-w-[300px] bg-white rounded-3xl shadow-lg overflow-hidden border border-slate-100 group mb-8">
-                                    <div class="aspect-[4.5/5] overflow-hidden bg-slate-50">
-                                        <img src="assets\orgphotos\DvM Adm 1.png"
-                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                    </div>
-                                    <div class="p-4 text-center">
-                                        <h4 class="text-lg font-extrabold text-slate-800">Ms. Elenita V. Panganiban</h4>
-                                        <p class="text-blue-600 text-[12px] font-bold uppercase mt-1">Human Resources
-                                            Division Manager</p>
-                                    </div>
-                                </div>
-
-                            </div>
-
-                            <!-- PMMD -->
-                            <div class="flex flex-col items-center">
-                                <div
-                                    class="w-[75%] md:w-full max-w-[300px] bg-white rounded-3xl shadow-lg overflow-hidden border border-slate-100 group mb-8">
-                                    <div class="aspect-[4.5/5] overflow-hidden bg-slate-50">
-                                        <img src="assets\orgphotos\DvM Adm 2.png"
-                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                    </div>
-                                    <div class="p-4 text-center">
-                                        <h4 class="text-lg font-extrabold text-slate-800">Mr. Rolando M. Pizzara</h4>
-                                        <p class="text-blue-600 text-[12px] font-bold uppercase mt-1">OIC, Property &
-                                            Materials Management Division
-                                        </p>
-                                    </div>
-                                </div>
-
-                            </div>
-
-                            <!-- GSD -->
-                            <div class="flex flex-col items-center">
-                                <div
-                                    class="w-[75%] md:w-full max-w-[300px] bg-white rounded-3xl shadow-lg overflow-hidden border border-slate-100 group mb-8">
-                                    <div class="aspect-[4.5/5] overflow-hidden bg-slate-50">
-                                        <img src="assets\orgphotos\DvM Adm 3.png"
-                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                    </div>
-                                    <div class="p-4 text-center">
-                                        <h4 class="text-lg font-extrabold text-slate-800">Mr. Emmanuel T. Salvador
-                                        </h4>
-                                        <p class="text-blue-600 text-[12px] font-bold uppercase mt-1">General Services
-                                            Division Manager
-                                        </p>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <!-- LEVEL 2.2: Finance Department -->
-                    <div class="mb-16">
-                        <h3 class="text-xl font-bold text-slate-400 uppercase tracking-[0.2em] text-center mb-10">
-                            Finance Department</h3>
-
-                        <div class="flex justify-center px-4 mb-6">
-                            <div
-                                class="w-full max-w-[380px] bg-white rounded-3xl shadow-lg overflow-hidden border border-slate-100 group mb-8">
-                                <div class="aspect-[4.5/5] overflow-hidden bg-slate-50">
-                                    <img src="assets\orgphotos\DvM Fin 1.png"
-                                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                </div>
-                                <div class="p-4 text-center">
-                                    <h4 class="text-lg font-extrabold text-slate-800">Ms. Mercedes A. Carreon</h4>
-                                    <p class="text-blue-600 text-[15px] font-bold uppercase mt-1">OIC, Finance
-                                        Department
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-col md:flex-row justify-center gap-12 lg:gap-24 items-start">
-
-                            <!-- Accounting -->
-                            <div class="flex flex-col items-center">
-                                <div
-                                    class="w-[75%] md:w-full max-w-[300px] bg-white rounded-3xl shadow-lg overflow-hidden border border-slate-100 group mb-8">
-                                    <div class="aspect-[4.5/5] overflow-hidden bg-slate-50">
-                                        <img src="assets\orgphotos\DvM Fin 2.png"
-                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                    </div>
-                                    <div class="p-4 text-center">
-                                        <h4 class="text-lg font-extrabold text-slate-800">Ms. Junsy Y. Nieron, CPA</h4>
-                                        <p class="text-blue-600 text-[12px] font-bold uppercase mt-1">OIC, General
-                                            Accounting Division</p>
-                                    </div>
-                                </div>
-
-                            </div>
-
-                            <!-- Budget -->
-                            <div class="flex flex-col items-center">
-                                <div
-                                    class="w-[75%] md:w-full max-w-[300px] bg-white rounded-3xl shadow-lg overflow-hidden border border-slate-100 group mb-8">
-                                    <div class="aspect-[4.5/5] overflow-hidden bg-slate-50">
-                                        <img src="assets\orgphotos\DvM Fin 1.png"
-                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                    </div>
-                                    <div class="p-4 text-center">
-                                        <h4 class="text-lg font-extrabold text-slate-800">Ms. Mercedes M. Carreon</h4>
-                                        <p class="text-blue-600 text-[12px] font-bold uppercase mt-1">Budget Division
-                                            Manager
-                                        </p>
-                                    </div>
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                    <!-- LEVEL 2.3: Finance Department -->
-                    <div class="mb-16">
-                        <h3 class="text-xl font-bold text-slate-400 uppercase tracking-[0.2em] text-center mb-10">
-                            Commercial Department</h3>
-
-                        <div class="flex justify-center px-4 mb-6">
-                            <div
-                                class="w-full max-w-[380px] bg-white rounded-3xl shadow-lg overflow-hidden border border-slate-100 group mb-8">
-                                <div class="aspect-[4.5/5] overflow-hidden bg-slate-50">
-                                    <img src="assets\orgphotos\DpM Com.png"
-                                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                </div>
-                                <div class="p-4 text-center">
-                                    <h4 class="text-lg font-extrabold text-slate-800">Ms. Ma. Carmela M. Elepano
-                                    </h4>
-                                    <p class="text-blue-600 text-[15px] font-bold uppercase mt-1">Commercial Department
-                                        Manager</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
-
-                            <!-- CC -->
-                            <div class="flex flex-col items-center">
-                                <div
-                                    class="w-[75%] md:w-full max-w-[300px] bg-white rounded-3xl shadow-lg overflow-hidden border border-slate-100 group mb-8">
-                                    <div class="aspect-[4.5/5] overflow-hidden bg-slate-50">
-                                        <img src="assets\orgphotos\DvM Com 1.png"
-                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                    </div>
-                                    <div class="p-4 text-center">
-                                        <h4 class="text-lg font-extrabold text-slate-800">Mr. Ronnie G. Sierva</h4>
-                                        <p class="text-blue-600 text-[12px] font-bold uppercase mt-1">Customer Care
-                                            Division Manager</p>
-                                    </div>
-                                </div>
-
-                            </div>
-
-                            <!-- CA -->
-                            <div class="flex flex-col items-center">
-                                <div
-                                    class="w-[75%] md:w-full max-w-[300px] bg-white rounded-3xl shadow-lg overflow-hidden border border-slate-100 group mb-8">
-                                    <div class="aspect-[4.5/5] overflow-hidden bg-slate-50">
-                                        <img src="assets\orgphotos\DvM Com 2.png"
-                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                    </div>
-                                    <div class="p-4 text-center">
-                                        <h4 class="text-lg font-extrabold text-slate-800">Mr. Henry B. Junio</h4>
-                                        <p class="text-blue-600 text-[12px] font-bold uppercase mt-1">Customer Accounts
-                                            Division Manager
-                                        </p>
-                                    </div>
-                                </div>
-
-                            </div>
-
-                            <!-- BMR -->
-                            <div class="flex flex-col items-center">
-                                <div
-                                    class="w-[75%] md:w-full max-w-[300px] bg-white rounded-3xl shadow-lg overflow-hidden border border-slate-100 group mb-8">
-                                    <div class="aspect-[4.5/5] overflow-hidden bg-slate-50">
-                                        <img src="assets\orgphotos\DvM Com 3.png"
-                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                    </div>
-                                    <div class="p-4 text-center">
-                                        <h4 class="text-lg font-extrabold text-slate-800">Ms. Basilisa Gillera
-                                        </h4>
-                                        <p class="text-blue-600 text-[12px] font-bold uppercase mt-1">OIC, Billing &
-                                            Meter Reading Division
-                                        </p>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <!-- LEVEL 2.4: Technical Services Department -->
-                    <div class="mb-16">
-                        <h3 class="text-xl font-bold text-slate-400 uppercase tracking-[0.2em] text-center mb-10">
-                            Technical Services Department</h3>
-
-                        <div class="flex justify-center px-4 mb-6">
-                            <div
-                                class="w-full max-w-[380px] bg-white rounded-3xl shadow-lg overflow-hidden border border-slate-100 group mb-8">
-                                <div class="aspect-[4.5/5] overflow-hidden bg-slate-50">
-                                    <img src="assets\orgphotos\DpM tsd.png"
-                                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                </div>
-                                <div class="p-4 text-center">
-                                    <h4 class="text-lg font-extrabold text-slate-800">Engr. Ranely S. Cartago
-                                    </h4>
-                                    <p class="text-blue-600 text-[15px] font-bold uppercase mt-1">Technical Services
-                                        Department Manager</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-col md:flex-row justify-center gap-12 lg:gap-24 items-start">
-
-                            <!-- EMD -->
-                            <div class="flex flex-col items-center">
-                                <div
-                                    class="w-[75%] md:w-full max-w-[300px] bg-white rounded-3xl shadow-lg overflow-hidden border border-slate-100 group mb-8">
-                                    <div class="aspect-[4.5/5] overflow-hidden bg-slate-50">
-                                        <img src="assets\orgphotos\DvM tsd 1.png"
-                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                    </div>
-                                    <div class="p-4 text-center">
-                                        <h4 class="text-lg font-extrabold text-slate-800">Engr. Rolando V. Baro</h4>
-                                        <p class="text-blue-600 text-[12px] font-bold uppercase mt-1">Engineering
-                                            and Maintenance Division Manager</p>
-                                    </div>
-                                </div>
-
-                            </div>
-
-                            <!-- PAMD -->
-                            <div class="flex flex-col items-center">
-                                <div
-                                    class="w-[75%] md:w-full max-w-[300px] bg-white rounded-3xl shadow-lg overflow-hidden border border-slate-100 group mb-8">
-                                    <div class="aspect-[4.5/5] overflow-hidden bg-slate-50">
-                                        <img src="assets\orgphotos\DvM tsd 2.png"
-                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                    </div>
-                                    <div class="p-4 text-center">
-                                        <h4 class="text-lg font-extrabold text-slate-800">Engr. Bernard Joseph Rodriguez
-                                        </h4>
-                                        <p class="text-blue-600 text-[12px] font-bold uppercase mt-1">OIC, Pipeline &
-                                            Appurtenances Maintenance Division
-                                        </p>
-                                    </div>
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                    <!-- LEVEL 2.4: Operations Department -->
-                    <div class="mb-16">
-                        <h3 class="text-xl font-bold text-slate-400 uppercase tracking-[0.2em] text-center mb-10">
-                            Operations Department</h3>
-
-                        <div class="flex justify-center px-4 mb-6">
-                            <div
-                                class="w-full max-w-[380px] bg-white rounded-3xl shadow-lg overflow-hidden border border-slate-100 group mb-8">
-                                <div class="aspect-[4.5/5] overflow-hidden bg-slate-50">
-                                    <img src="assets\orgphotos\DpM Opr.png"
-                                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                </div>
-                                <div class="p-4 text-center">
-                                    <h4 class="text-lg font-extrabold text-slate-800">Engr. Joselito A. Gillera</h4>
-                                    <p class="text-blue-600 text-[15px] font-bold uppercase mt-1">Operations Department
-                                        Manager</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Production -->
-                        <div class="flex flex-col items-center">
-                            <div
-                                class="w-[75%] md:w-full max-w-[300px] bg-white rounded-3xl shadow-lg overflow-hidden border border-slate-100 group mb-8">
-                                <div class="aspect-[4.5/5] overflow-hidden bg-slate-50">
-                                    <img src="assets\orgphotos\DvM Ops 1.png"
-                                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                </div>
-                                <div class="p-4 text-center">
-                                    <h4 class="text-lg font-extrabold text-slate-800">Engr. Elizaldy D. Novillos
-                                    </h4>
-                                    <p class="text-blue-600 text-[12px] font-bold uppercase mt-1">Production Division
-                                        Manager</p>
-                                </div>
-                            </div>
-                        </div>
+                        <?php endforeach; ?>
 
                     </div>
 
@@ -1010,14 +737,14 @@
                 <!-- Org Chart Tab Content -->
                 <div id="tree" class="tab-content hidden">
                     <h2
-                        class="text-2xl text-center font-black mb-8 text-[#1a589e] flex items-center justify-center gap-2">
+                        class="text-3xl text-center font-black mb-8 text-[#1a589e] flex items-center justify-center gap-2">
                         <i class="fa-solid fa-sitemap"></i>
                         <span>Organizational Chart</span>
                     </h2>
                     <div id="balkan-tree-container"
                         style="width: 100%; height: 600px; background-color: #ffffff; border-radius: 1rem; overflow: hidden;">
                         <p class="text-xs text-slate-500 font-medium">
-                            
+
                         </p>
                     </div>
 
@@ -1148,6 +875,7 @@
                     </div>
                 </div>
 
+                
 
             </div>
 

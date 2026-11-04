@@ -8,6 +8,42 @@ ob_end_clean();
 $action = $_GET['action'] ?? '';
 $code   = trim($_GET['code'] ?? '');
 
+// ==========================================
+// 1. BAGONG ENDPOINT PARA SA PEOPLE (Board & Management)
+// ==========================================
+if ($action === 'get_people') {
+    try {
+        $category = trim($_GET['category'] ?? ''); // Halimbawa: 'board' o 'management'
+        
+        $sql = "SELECT * FROM people";
+        $params = [];
+
+        if (!empty($category)) {
+            $sql .= " WHERE category = :category";
+            $params[':category'] = $category;
+        }
+
+        $sql .= " ORDER BY display_order ASC";
+
+        $stmt = $conn->prepare($sql);
+        $stmt->execute($params);
+        $people = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        echo json_encode([
+            'status' => 'success',
+            'data'   => $people
+        ], JSON_PRETTY_PRINT);
+        exit;
+
+    } catch (PDOException $e) {
+        echo json_encode(['status' => 'error', 'message' => 'Database error: ' . $e->getMessage()]);
+        exit;
+    }
+}
+
+// ==========================================
+// 2. LUMANG ENDPOINT PARA SA ORG CHART DETAILS
+// ==========================================
 if ($action === 'get_details' && !empty($code)) {
     try {
         $searchCode = strtolower($code);
@@ -29,7 +65,7 @@ if ($action === 'get_details' && !empty($code)) {
         }
 
         // -------------------------------------------------------------
-        // 1. DEPARTMENT LEVEL QUERY (sa pamamagitan ng dept_code o department name)
+        // DEPARTMENT LEVEL QUERY
         // -------------------------------------------------------------
         $stmtDept = $conn->prepare("
             SELECT DISTINCT department, dept_code 
@@ -122,7 +158,7 @@ if ($action === 'get_details' && !empty($code)) {
                 ];
             }
 
-            // Mga Sections na direktang nasa ilalim ng Department (halimbawa: MIS)
+            // Mga Sections na direktang nasa ilalim ng Department
             $stmtSecs = $conn->prepare("
                 SELECT DISTINCT section, div_code 
                 FROM orgchart 
@@ -174,7 +210,7 @@ if ($action === 'get_details' && !empty($code)) {
         }
 
         // -------------------------------------------------------------
-        // 2. DIVISION LEVEL QUERY (sa pamamagitan ng div_code o division name)
+        // DIVISION LEVEL QUERY
         // -------------------------------------------------------------
         $stmtDiv = $conn->prepare("
             SELECT DISTINCT division, div_code, department 
@@ -190,7 +226,6 @@ if ($action === 'get_details' && !empty($code)) {
             $divName = $divRow['division'];
             $divCode = $divRow['div_code'];
 
-            // Manager / Head ng Division
             $stmtM = $conn->prepare("
                 SELECT * FROM orgchart 
                 WHERE division = :div AND is_head = 1 
@@ -199,7 +234,6 @@ if ($action === 'get_details' && !empty($code)) {
             $stmtM->execute([':div' => $divName]);
             $manager = $stmtM->fetch(PDO::FETCH_ASSOC);
 
-            // Secretary ng Division
             $stmtS = $conn->prepare("
                 SELECT * FROM orgchart 
                 WHERE division = :div AND is_secretary = 1 
@@ -208,7 +242,6 @@ if ($action === 'get_details' && !empty($code)) {
             $stmtS->execute([':div' => $divName]);
             $secretary = $stmtS->fetch(PDO::FETCH_ASSOC);
 
-            // Lahat ng Positions sa Division
             $stmtPos = $conn->prepare("
                 SELECT * FROM orgchart 
                 WHERE division = :div 
@@ -238,7 +271,7 @@ if ($action === 'get_details' && !empty($code)) {
         }
 
         // -------------------------------------------------------------
-        // 3. SECTION LEVEL QUERY (halimbawa: MIS na may section name / div_code)
+        // SECTION LEVEL QUERY
         // -------------------------------------------------------------
         $stmtSec = $conn->prepare("
             SELECT DISTINCT section, div_code, department 
@@ -254,7 +287,6 @@ if ($action === 'get_details' && !empty($code)) {
             $secName = $secRow['section'];
             $secCode = $secRow['div_code'];
 
-            // Head ng Section
             $stmtM = $conn->prepare("
                 SELECT * FROM orgchart 
                 WHERE section = :sec AND is_head = 1 
@@ -264,7 +296,6 @@ if ($action === 'get_details' && !empty($code)) {
             $manager = $stmtM->fetch(PDO::FETCH_ASSOC);
 
             if (!$manager) {
-                // Fallback: Kunin ang pinakamataas na Salary Grade kapag walang nakamarka na is_head = 1
                 $stmtFallback = $conn->prepare("
                     SELECT * FROM orgchart 
                     WHERE section = :sec 
@@ -274,7 +305,6 @@ if ($action === 'get_details' && !empty($code)) {
                 $manager = $stmtFallback->fetch(PDO::FETCH_ASSOC);
             }
 
-            // Secretary ng Section
             $stmtS = $conn->prepare("
                 SELECT * FROM orgchart 
                 WHERE section = :sec AND is_secretary = 1 
@@ -283,7 +313,6 @@ if ($action === 'get_details' && !empty($code)) {
             $stmtS->execute([':sec' => $secName]);
             $secretary = $stmtS->fetch(PDO::FETCH_ASSOC);
 
-            // Lahat ng Positions sa Section
             $stmtPos = $conn->prepare("
                 SELECT * FROM orgchart 
                 WHERE section = :sec 
