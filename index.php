@@ -1,4 +1,7 @@
 <?php
+require __DIR__ . '/maintenance.php';
+exit;
+
 require 'db.php';
 
 /* ===============================
