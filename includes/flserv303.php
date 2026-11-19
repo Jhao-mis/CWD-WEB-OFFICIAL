@@ -425,11 +425,11 @@
                             </tr>
                             <tr class="hover:bg-slate-50/50 transition-colors duration-150">
                                 <td class="px-4 py-3 text-slate-600">Valve with Tail Piece</td>
-                                <td class="px-4 py-3 text-right font-bold text-slate-800">342.30</td>
+                                <td class="px-4 py-3 text-right font-bold text-slate-800">503.80</td>
                             </tr>
                             <tr class="hover:bg-slate-50/50 transition-colors duration-150">
                                 <td class="px-4 py-3 text-slate-600">Water Bill Deposit</td>
-                                <td class="px-4 py-3 text-right font-bold text-slate-800">1,500.00</td>
+                                <td class="px-4 py-3 text-right font-bold text-slate-800">3,000.00</td>
                             </tr>
                             <tr class="hover:bg-slate-50/50 transition-colors duration-150">
                                 <td class="px-4 py-3 text-slate-600">Notary Labor</td>
@@ -443,7 +443,7 @@
                         <tfoot class="bg-slate-50 font-bold border-t border-slate-200">
                             <tr>
                                 <td class="px-4 py-3 text-right text-sm text-slate-700 font-bold">Total</td>
-                                <td class="px-4 py-3 text-right font-black text-emerald-600 text-base">5,052.30</td>
+                                <td class="px-4 py-3 text-right font-black text-emerald-600 text-base">6,713.80</td>
                             </tr>
                         </tfoot>
                     </table>
