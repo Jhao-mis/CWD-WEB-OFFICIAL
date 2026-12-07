@@ -89,7 +89,7 @@ $departments = ['Administrative', 'Finance', 'Commercial', 'Technical Services',
                 <button onclick="switchTab(event, 'management')"
                     class="tab-card w-full flex items-center px-4 py-3 text-left rounded-xl transition-all duration-200 font-bold text-sm">
                     <i class="fa-solid fa-user-tie mr-3 text-base shrink-0 w-5 text-center"></i>
-                    <span>Management</span>
+                    <span>Key Personnel</span>
                 </button>
 
                 <button onclick="switchTab(event, 'tree')"
@@ -601,7 +601,7 @@ $departments = ['Administrative', 'Finance', 'Commercial', 'Technical Services',
 
                     <div class="text-center mb-16">
                         <h2 class="text-3xl text-center font-black mb-8 text-[#1a589e] flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-user-tie"></i> Management
+                            <i class="fa-solid fa-user-tie"></i> Key Personnel
                         </h2>
                         
                     </div>
